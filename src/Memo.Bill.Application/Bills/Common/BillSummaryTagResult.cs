@@ -1,11 +1,11 @@
 ﻿namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillSummaryTagResult
+public record BillSummaryTagResult
 {
     public List<BillSummaryTagItem> Tags { get; set; } = [];
 }
 
-internal record BillSummaryTagItem
+public record BillSummaryTagItem
 {
     /// <summary>
     /// 标签Id

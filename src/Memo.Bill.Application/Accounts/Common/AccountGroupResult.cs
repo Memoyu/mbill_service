@@ -1,6 +1,6 @@
 ﻿namespace Memo.Bill.Application.Accounts.Common;
 
-internal record AccountGroupResult
+public record AccountGroupResult
 {
     public List<AccountWithChildResult> Tops { get; set; } = [];
 

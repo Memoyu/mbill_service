@@ -1,6 +1,6 @@
 ﻿namespace Memo.Bill.Application.Accounts.Common;
 
-internal record AccountBaseResult
+public record AccountBaseResult
 {
     /// <summary>
     /// 账户Id
@@ -36,7 +36,7 @@ internal record AccountBaseResult
 }
 
 
-internal record AccountResult : AccountBaseResult
+public record AccountResult : AccountBaseResult
 {
     /// <summary>
     /// 是否默认
@@ -49,7 +49,7 @@ internal record AccountResult : AccountBaseResult
     public int Sort { get; set; }
 }
 
-internal record AccountWithParentResult : AccountResult
+public record AccountWithParentResult : AccountResult
 {
     /// <summary>
     /// 父账户
@@ -58,7 +58,7 @@ internal record AccountWithParentResult : AccountResult
 
 }
 
-internal record AccountWithChildResult : AccountBaseResult
+public record AccountWithChildResult : AccountBaseResult
 {
     public List<AccountResult> Childs { get; set; } = [];
 }

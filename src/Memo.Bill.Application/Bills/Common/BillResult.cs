@@ -5,7 +5,7 @@ using Memo.Bill.Application.Tags.Common;
 
 namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillResult
+public record BillResult
 {
     /// <summary>
     /// 账单Id

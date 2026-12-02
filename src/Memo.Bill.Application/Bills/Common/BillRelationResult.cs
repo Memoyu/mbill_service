@@ -1,6 +1,6 @@
 ﻿namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillRelationResult
+public record BillRelationResult
 {
     /// <summary>
     /// 日期内总支出

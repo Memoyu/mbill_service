@@ -113,9 +113,25 @@ internal class BillService(
         #region 与条件
 
         // 排除账单
-        if (request.ExcludeBillIds?.Count > 0)
+        if (request.ExcludeBillIds != null && request.ExcludeBillIds.Count > 0)
             f &= Builders<BillingCollection>.Filter.Nin(b => b.BillId, request.ExcludeBillIds);
 
+        // 分类
+        if (request.CategoryIds != null && request.CategoryIds.Count > 0) 
+        { 
+            var cf = Builders<BillingCollection>.Filter.In(b => b.Category.CategoryId, request.CategoryIds);
+            var cfp = Builders<BillingCollection>.Filter.In(b => b.Category.ParentId!.Value, request.CategoryIds);
+            f &= cf |= cfp;
+        }       
+
+        // 分类
+        if (request.AccountIds != null && request.AccountIds.Count > 0)
+        {
+            var af = Builders<BillingCollection>.Filter.In(b => b.Account.AccountId, request.AccountIds);
+            var afp = Builders<BillingCollection>.Filter.In(b => b.Account.ParentId!.Value, request.AccountIds);
+            f &= af |= afp;
+        }
+ 
         // 类型
         if (request.Type.HasValue)
             f &= Builders<BillingCollection>.Filter.Eq(b => b.Type, request.Type.Value);

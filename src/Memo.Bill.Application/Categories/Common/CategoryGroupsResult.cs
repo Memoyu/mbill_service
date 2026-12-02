@@ -1,13 +1,13 @@
 ﻿namespace Memo.Bill.Application.Categories.Common;
 
-internal record CategoryGroupsResult
+public record CategoryGroupsResult
 {
     public CategoryGroupItem Expends { get; set; } = new();
 
     public CategoryGroupItem Incomes { get; set; } = new();
 }
 
-internal record CategoryGroupItem
+public record CategoryGroupItem
 {
     public List<CategoryWithChildsResult> Tops { get; set; } = [];
 

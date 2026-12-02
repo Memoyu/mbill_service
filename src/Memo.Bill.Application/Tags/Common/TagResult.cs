@@ -1,6 +1,6 @@
 ﻿namespace Memo.Bill.Application.Tags.Common;
 
-internal record TagBaseResult
+public record TagBaseResult
 {
     /// <summary>
     /// 账户Id
@@ -18,7 +18,7 @@ internal record TagBaseResult
     public long? ParentId { get; set; }
 }
 
-internal record TagResult : TagBaseResult
+public record TagResult : TagBaseResult
 {
     /// <summary>
     /// 排序
@@ -26,7 +26,7 @@ internal record TagResult : TagBaseResult
     public int Sort { get; set; }
 }
 
-internal record TagWithParentResult : TagResult
+public record TagWithParentResult : TagResult
 {
     /// <summary>
     /// 父标签

@@ -1,6 +1,6 @@
 ﻿namespace Memo.Bill.Application.Categories.Common;
 
-internal record CategoryBaseResult
+public record CategoryBaseResult
 {
     /// <summary>
     /// 分类Id
@@ -41,7 +41,7 @@ internal record CategoryBaseResult
 
 }
 
-internal record CategoryResult : CategoryBaseResult
+public record CategoryResult : CategoryBaseResult
 {
     /// <summary>
     /// 是否默认
@@ -54,7 +54,7 @@ internal record CategoryResult : CategoryBaseResult
     public int Sort { get; set; }
 }
 
-internal record CategoryWithParentResult : CategoryBaseResult
+public record CategoryWithParentResult : CategoryBaseResult
 {
     /// <summary>
     /// 父分类
@@ -63,7 +63,7 @@ internal record CategoryWithParentResult : CategoryBaseResult
 
 }
 
-internal record CategoryWithChildsResult : CategoryBaseResult
+public record CategoryWithChildsResult : CategoryBaseResult
 {
     public List<CategoryResult> Childs { get; set; } = [];
 }

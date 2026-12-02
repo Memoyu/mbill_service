@@ -3,7 +3,7 @@ using Memo.Bill.Application.Accounts.Common;
 
 namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillRefundResult
+public record BillRefundResult
 {
     /// <summary>
     /// 退款Id

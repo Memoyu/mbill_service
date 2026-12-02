@@ -1,13 +1,13 @@
 ﻿namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillSummaryCategoryResult
+public record BillSummaryCategoryResult
 {
     public List<BillSummaryCategoryItem> Expends { get; set; } = [];
 
     public List<BillSummaryCategoryItem> Incomes { get; set; } = [];
 }
 
-internal record BillSummaryCategoryItem
+public record BillSummaryCategoryItem
 {
     /// <summary>
     /// 分类Id

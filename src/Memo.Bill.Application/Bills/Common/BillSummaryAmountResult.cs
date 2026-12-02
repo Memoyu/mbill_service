@@ -1,6 +1,6 @@
 ﻿namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillSummaryAmountResult
+public record BillSummaryAmountResult
 {
     public BillSummaryAmountItem Summary { get; set; } = new();
 
@@ -8,7 +8,7 @@ internal record BillSummaryAmountResult
 }
 
 
-internal record BillSummaryAmountItem
+public record BillSummaryAmountItem
 {
     /// <summary>
     /// 日期

@@ -1,6 +1,6 @@
 ﻿namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillSearchRecordResult
+public record BillSearchRecordResult
 {
     /// <summary>
     /// 账单类型

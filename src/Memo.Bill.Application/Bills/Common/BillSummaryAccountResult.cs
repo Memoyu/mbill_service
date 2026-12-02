@@ -1,13 +1,13 @@
 ﻿namespace Memo.Bill.Application.Bills.Common;
 
-internal record BillSummaryAccountResult
+public record BillSummaryAccountResult
 {
     public List<BillSummaryAccountItem> Expends { get; set; } = [];
 
     public List<BillSummaryAccountItem> Incomes { get; set; } = [];
 }
 
-internal record BillSummaryAccountItem
+public record BillSummaryAccountItem
 {
     /// <summary>
     /// 账户Id
