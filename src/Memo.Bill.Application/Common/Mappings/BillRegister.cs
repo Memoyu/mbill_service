@@ -24,6 +24,23 @@ public class BillRegister : IRegister
             segmenter.CutWithSplitForSearch(bill.Account.Name),
             segmenter.CutWithSplitForSearch(bill.Ledger.Name),
         };
+
+        try
+        {
+            // 将分类父项名称加入关键字
+            var categoryRepo = MapContext.Current.GetService<IBaseDefaultRepository<Category>>();
+            var accountRepo = MapContext.Current.GetService<IBaseDefaultRepository<Account>>();
+
+            var pca = categoryRepo.Select.Where(c => c.CategoryId == bill.Category.ParentId).First();
+            if (pca is not null)
+                keywords.Add(segmenter.CutWithSplitForSearch(pca.Name));
+
+            var pac = accountRepo.Select.Where(c => c.AccountId == bill.Account.ParentId).First();
+            if (pac is not null)
+                keywords.Add(segmenter.CutWithSplitForSearch(pac.Name));
+        }
+        catch { }
+
         keywords.AddRange(bill.Tags.Select(t => segmenter.CutWithSplitForSearch(t.Name)));
 
         var result = string.Join(";", keywords);

@@ -1,4 +1,6 @@
-﻿using Memo.Bill.Application.Bills.Common;
+﻿using Memo.Bill.Application.Accounts.Common;
+using Memo.Bill.Application.Bills.Common;
+using Memo.Bill.Application.Categories.Common;
 using Memo.Bill.Application.Common.Interfaces.Services.Text;
 using Memo.Bill.Application.Tags.Common;
 using Memo.Bill.Domain.Entities.Mongo;
@@ -117,12 +119,12 @@ internal class BillService(
             f &= Builders<BillingCollection>.Filter.Nin(b => b.BillId, request.ExcludeBillIds);
 
         // 分类
-        if (request.CategoryIds != null && request.CategoryIds.Count > 0) 
-        { 
+        if (request.CategoryIds != null && request.CategoryIds.Count > 0)
+        {
             var cf = Builders<BillingCollection>.Filter.In(b => b.Category.CategoryId, request.CategoryIds);
             var cfp = Builders<BillingCollection>.Filter.In(b => b.Category.ParentId!.Value, request.CategoryIds);
             f &= cf |= cfp;
-        }       
+        }
 
         // 分类
         if (request.AccountIds != null && request.AccountIds.Count > 0)
@@ -131,7 +133,7 @@ internal class BillService(
             var afp = Builders<BillingCollection>.Filter.In(b => b.Account.ParentId!.Value, request.AccountIds);
             f &= af |= afp;
         }
- 
+
         // 类型
         if (request.Type.HasValue)
             f &= Builders<BillingCollection>.Filter.Eq(b => b.Type, request.Type.Value);
@@ -203,29 +205,44 @@ internal class BillService(
         var data = await SearchAsync(request, cancellationToken);
         var bills = data.Items;
         var billIds = new HashSet<long>();
-        var parCaIds = new HashSet<long>();
-        var parAcIds = new HashSet<long>();
+        var caIds = new HashSet<long>();
+        var acIds = new HashSet<long>();
 
         foreach (var rb in bills)
         {
             billIds.Add(rb.BillId);
-
+            caIds.Add(rb.Category.CategoryId);
             if (rb.Category.ParentId.HasValue)
-                parCaIds.Add(rb.Category.ParentId.Value);
+                caIds.Add(rb.Category.ParentId.Value);
+            acIds.Add(rb.Account.AccountId);
             if (rb.Account.ParentId.HasValue)
-                parAcIds.Add(rb.Account.ParentId.Value);
+                acIds.Add(rb.Account.ParentId.Value);
         }
 
-        var parCas = await categoryRepo.Select.Where(t => parCaIds.Contains(t.CategoryId)).ToListAsync(cancellationToken);
-        var parAcs = await accountRepo.Select.Where(t => parAcIds.Contains(t.AccountId)).ToListAsync(cancellationToken);
+        var cas = await categoryRepo.Select.Where(t => caIds.Contains(t.CategoryId)).ToListAsync(cancellationToken);
+        var acs = await accountRepo.Select.Where(t => acIds.Contains(t.AccountId)).ToListAsync(cancellationToken);
         var tags = await billTagRepo.Select.Include(t => t.Tag).Where(t => billIds.Contains(t.BillId)).ToListAsync(cancellationToken);
         var refunds = await billRefundRepo.Select.Where(t => billIds.Contains(t.BillId)).ToListAsync(cancellationToken);
 
         var dtos = mapper.Map<List<BillPageItemResult>>(bills);
         dtos.ForEach(b =>
         {
-            b.Category.Parent = parCas.FirstOrDefault(c => c.CategoryId == b.Category.ParentId);
-            b.Account.Parent = parAcs.FirstOrDefault(c => c.AccountId == b.Account.ParentId);
+            // 重新赋值分类
+            var ca = cas.FirstOrDefault(c => c.CategoryId == b.Category.CategoryId);
+            if (ca is not null)
+            {
+                b.Category = mapper.Map<CategoryBaseResult>(ca);
+                b.Category.Parent = cas.FirstOrDefault(c => c.CategoryId == b.Category.ParentId);
+            }
+
+            // 重新赋值账户
+            var ac = acs.FirstOrDefault(a => a.AccountId == b.Account.AccountId);
+            if (ac is not null)
+            {
+                b.Account = mapper.Map<AccountBaseResult>(ac);
+                b.Account.Parent = acs.FirstOrDefault(c => c.AccountId == b.Account.ParentId);
+            }
+           
             b.Tags = [.. tags.Where(t => t.BillId == b.BillId).Select(t => mapper.Map<TagBaseResult>(t.Tag))];
             b.RefundAmount = refunds.Where(r => r.BillId == b.BillId).Sum(r => r.Amount);
         });

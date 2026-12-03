@@ -11,14 +11,14 @@ public class Notice: BaseAuditEntity
     /// 标题
     /// </summary>
     [Description("标题")]
-    [Column(StringLength = 50)]
+    [Column(StringLength = 100)]
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
     /// 内容
     /// </summary>
     [Description("内容")]
-    [Column(StringLength = 500)]
+    [Column(StringLength = 3000)]
     public string Content { get; set; } = string.Empty;
 
     /// <summary>
