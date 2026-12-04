@@ -54,8 +54,7 @@ public record AccountWithParentResult : AccountResult
     /// <summary>
     /// 父账户
     /// </summary>
-    public AccountResult? Parent { get; set; }
-
+    public new AccountResult? Parent { get; set; }
 }
 
 public record AccountWithChildResult : AccountBaseResult

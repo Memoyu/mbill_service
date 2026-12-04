@@ -14,10 +14,7 @@ public class CreateUserCommandValidator : AbstractValidator<CreateNoticeCommand>
     }
 }
 
-public class CreateUserCommandHandler(
-    IMapper mapper,
-    IBaseDefaultRepository<Notice> noticeRepo
-    ) : IRequestHandler<CreateNoticeCommand, Result>
+public class CreateUserCommandHandler() : IRequestHandler<CreateNoticeCommand, Result>
 {
     public async Task<Result> Handle(CreateNoticeCommand request, CancellationToken cancellationToken)
     {

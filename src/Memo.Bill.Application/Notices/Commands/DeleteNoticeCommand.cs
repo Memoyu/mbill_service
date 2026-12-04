@@ -13,10 +13,7 @@ public class DeleteNoticeCommandValidator : AbstractValidator<DeleteNoticeComman
     }
 }
 
-public class UpdateUserCommandHandler(
-    IMapper mapper,
-    IBaseDefaultRepository<Notice> noticeRepo
-    ) : IRequestHandler<DeleteNoticeCommand, Result>
+public class UpdateUserCommandHandler() : IRequestHandler<DeleteNoticeCommand, Result>
 {
     public async Task<Result> Handle(DeleteNoticeCommand request, CancellationToken cancellationToken)
     {

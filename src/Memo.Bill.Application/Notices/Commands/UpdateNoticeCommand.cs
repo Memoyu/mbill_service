@@ -18,10 +18,7 @@ public class UpdateNoticeCommandValidator : AbstractValidator<UpdateNoticeComman
     }
 }
 
-public class UpdateNoticeCommandHandler(
-    IMapper mapper,
-    IBaseDefaultRepository<Notice> noticeRepo
-    ) : IRequestHandler<UpdateNoticeCommand, Result>
+public class UpdateNoticeCommandHandler() : IRequestHandler<UpdateNoticeCommand, Result>
 {
     public async Task<Result> Handle(UpdateNoticeCommand request, CancellationToken cancellationToken)
     {

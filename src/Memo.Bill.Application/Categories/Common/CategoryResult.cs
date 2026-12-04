@@ -59,8 +59,7 @@ public record CategoryWithParentResult : CategoryBaseResult
     /// <summary>
     /// 父分类
     /// </summary>
-    public CategoryResult? Parent { get; set; }
-
+    public new CategoryResult? Parent { get; set; }
 }
 
 public record CategoryWithChildsResult : CategoryBaseResult
