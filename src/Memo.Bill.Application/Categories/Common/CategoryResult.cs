@@ -10,16 +10,12 @@ public record CategoryBaseResult
     /// <summary>
     /// 名称
     /// </summary>
-    public string Name
-    {
-        get
-        {
-            if (Parent != null)
-                return $"{Parent.Name}-{field}";
-            return field;
-        }
-        set;
-    } = string.Empty;
+    public string Name{  get;  set;  } = string.Empty;
+
+    /// <summary>
+    /// 全称
+    /// </summary>
+    public string FullName => Parent == null ? Name : $"{Parent.Name}-{Name}";
 
     /// <summary>
     /// 图标
