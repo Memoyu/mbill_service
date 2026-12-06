@@ -4,6 +4,7 @@ namespace Memo.Bill.Application.Bills.Queries;
 
 /// <summary>
 /// 获取账单排行榜
+/// TODO：暂时未使用
 /// </summary>
 [Authorize(Permissions = ApiPermission.Bill.Ranking)]
 public record RankingBillQuery : PaginationQuery, IAuthorizeableRequest<Result>

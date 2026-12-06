@@ -30,8 +30,7 @@ public class SummaryBillAmountQueryValidator : AbstractValidator<SummaryBillAmou
 
 internal class SummaryBillAmountQueryHandler(
     ICurrentUserProvider currentUserProvider,
-    IBillService billService,
-    IBaseDefaultRepository<Billing> billRepo
+    IBillService billService
     ) : IRequestHandler<SummaryBillAmountQuery, Result>
 {
     public async Task<Result> Handle(SummaryBillAmountQuery request, CancellationToken cancellationToken)
@@ -45,11 +44,8 @@ internal class SummaryBillAmountQueryHandler(
         if (request.LedgerIds.Count < 1)
             return Result.Success(result);
 
-        var bills = await billRepo.Select
+        var bills = await billService.GetBillQuerySelect(request)
             .Where(s => s.CreateUserId == userId) // 统计时，只统计个人的
-            .Where(s => request.LedgerIds.Contains(s.LedgerId))
-            .Where(s => s.Date <= end && s.Date >= begin)
-            .WhereIf(request.Type.HasValue, s => s.Type == request.Type)
             .ToListAsync(b => new BillAmountSummaryDto(b.BillId, b.Type, b.Amount, b.Date), cancellationToken);
 
         var summary = GetSummary(bills, end.Subtract(begin).Days, request.Series, begin);

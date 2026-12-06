@@ -30,7 +30,6 @@ public class SummaryBillTagQueryValidator : AbstractValidator<SummaryBillTagQuer
 internal class SummaryBillTagQueryHandler(
     ICurrentUserProvider currentUserProvider,
     IBillService billService,
-    IBaseDefaultRepository<Billing> billRepo,
      IBaseDefaultRepository<BillTag> billTagRepo
     ) : IRequestHandler<SummaryBillTagQuery, Result>
 {
@@ -44,11 +43,8 @@ internal class SummaryBillTagQueryHandler(
         if (request.LedgerIds.Count < 1)
             return Result.Success(result);
 
-        var bills = await billRepo.Select
+        var bills = await billService.GetBillQuerySelect(request)
             .Where(s => s.CreateUserId == userId) // 统计时，只统计个人的
-            .Where(s => request.LedgerIds.Contains(s.LedgerId))
-            .Where(s => s.Date <= end && s.Date >= begin)
-            .WhereIf(request.Type.HasValue, s => s.Type == request.Type)
             .ToListAsync(b => new BillAmountSummaryDto(b.BillId, b.Type, b.Amount, b.Date), cancellationToken);
 
         var billIds = bills.Select(b => b.BillId).ToList();

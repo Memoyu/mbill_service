@@ -98,6 +98,12 @@ public class Billing : BaseAuditEntity
     public virtual Ledger Ledger { get; set; } = new();
 
     /// <summary>
+    /// 账单关联标签
+    /// </summary>
+    [Navigate(nameof(BillTag.BillId), TempPrimary = nameof(BillId))]
+    public virtual List<BillTag> BillTags { get; set; } = new();
+
+    /// <summary>
     /// 标签
     /// </summary>
     public virtual List<Tag> Tags { get; set; } = new();

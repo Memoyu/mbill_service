@@ -1,4 +1,5 @@
-﻿using Memo.Bill.Application.Bills.Common;
+﻿using FreeSql;
+using Memo.Bill.Application.Bills.Common;
 using Memo.Bill.Domain.Entities.Mongo;
 
 namespace Memo.Bill.Application.Common.Interfaces.Services.App;
@@ -20,6 +21,13 @@ internal interface IBillService
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<PaginationResult<BillPageItemResult>> PageAsync(BillQueryRequest request, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// 获取账单条件查询Select
+    /// </summary>
+    /// <param name="request"></param>
+    /// <returns></returns>
+    ISelect<Billing> GetBillQuerySelect(BillQueryRequest request);
 
     /// <summary>
     /// 账单搜索

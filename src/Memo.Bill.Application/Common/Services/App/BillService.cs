@@ -1,4 +1,5 @@
-﻿using Memo.Bill.Application.Accounts.Common;
+﻿using FreeSql;
+using Memo.Bill.Application.Accounts.Common;
 using Memo.Bill.Application.Bills.Common;
 using Memo.Bill.Application.Categories.Common;
 using Memo.Bill.Application.Common.Interfaces.Services.Text;
@@ -42,29 +43,13 @@ internal class BillService(
             return new PaginationResult<BillPageItemResult>();
 
         var (begin, end) = (request.BeginDate?.StartOfDay(), request.EndDate?.EndOfDay());
-        // 标签过滤
-        var tagBillIds = new List<long>();
-        var tagIds = request.TagIds ?? [];
-        if (tagIds.Count > 0)
-        {
-            tagBillIds = await billTagRepo.Select
-                .Where(t => tagIds.Contains(t.TagId)).ToListAsync(t => t.BillId, cancellationToken);
-        }
 
         // 排序
         var sort = string.IsNullOrWhiteSpace(request.Sort) ? "date DESC" : request.Sort;
-        var bills = await billRepo
-            .Select
+        var bills = await GetBillQuerySelect(request)
             .Include(t => t.Category)
             .Include(t => t.Account)
             .Include(t => t.Ledger)
-            .Where(s => request.LedgerIds.Contains(s.LedgerId))
-            .WhereIf(begin.HasValue, s => s.Date >= begin!.Value)
-            .WhereIf(end.HasValue, s => s.Date <= end!.Value)
-            .WhereIf(tagBillIds.Count > 0, s => tagBillIds.Contains(s.BillId))
-            .WhereIf(request.Type.HasValue, s => s.Type == request.Type)
-            .WhereIf((request.CategoryIds ?? []).Count > 0, s => request.CategoryIds!.Contains(s.CategoryId))
-            .WhereIf((request.AccountIds ?? []).Count > 0, s => request.AccountIds!.Contains(s.AccountId))
             .OrderBy(sort)
             .ToPageListAsync(request, out var total, cancellationToken);
 
@@ -97,6 +82,20 @@ internal class BillService(
         });
 
         return new PaginationResult<BillPageItemResult>(dtos, total);
+    }
+
+    public ISelect<Billing> GetBillQuerySelect(BillQueryRequest request)
+    {
+        var (begin, end) = (request.BeginDate?.StartOfDay(), request.EndDate?.EndOfDay());
+        return billRepo.Select
+            .IncludeMany(a => a.BillTags)
+            .Where(s => request.LedgerIds!.Contains(s.LedgerId))
+            .WhereIf(begin.HasValue, s => s.Date >= begin!.Value)
+            .WhereIf(end.HasValue, s => s.Date <= end!.Value)
+            .WhereIf(request.Type.HasValue, s => s.Type == request.Type)
+            .WhereIf((request.CategoryIds ?? []).Count > 0, s => request.CategoryIds!.Contains(s.CategoryId))
+            .WhereIf((request.AccountIds ?? []).Count > 0, s => request.AccountIds!.Contains(s.AccountId))
+            .WhereIf((request.TagIds ?? []).Count > 0, s => s.BillTags.Any(bt => request.TagIds!.Contains(bt.TagId)));
     }
 
     public async Task<PaginationResult<BillingCollection>> SearchAsync(BillSearchRequest request, CancellationToken cancellationToken)
@@ -242,7 +241,7 @@ internal class BillService(
                 b.Account = mapper.Map<AccountBaseResult>(ac);
                 b.Account.Parent = acs.FirstOrDefault(c => c.AccountId == b.Account.ParentId);
             }
-           
+
             b.Tags = [.. tags.Where(t => t.BillId == b.BillId).Select(t => mapper.Map<TagBaseResult>(t.Tag))];
             b.RefundAmount = refunds.Where(r => r.BillId == b.BillId).Sum(r => r.Amount);
         });
