@@ -14,10 +14,6 @@ public class UpdateAccountCommandValidator : AbstractValidator<UpdateAccountComm
         RuleFor(x => x.Name)
             .NotEmpty()
             .WithMessage("账户名称不能为空");
-
-        RuleFor(x => x.Icon)
-            .NotEmpty()
-            .WithMessage("账户图标不能为空");
     }
 }
 
@@ -33,7 +29,7 @@ public class UpdateCategoryCommandHandler(
         var entity = await accountRepo.Select.Where(x => x.AccountId == request.AccountId && x.CreateUserId == userId).FirstAsync(cancellationToken)
             ?? throw new ApplicationException("账户不存在或已删除");
 
-        var exist = await accountRepo.Select.AnyAsync(x => x.Name == request.Name && x.AccountId != request.AccountId && x.CreateUserId == userId, cancellationToken);
+        var exist = await accountRepo.Select.AnyAsync(x => x.AccountId != request.AccountId && x.Name == request.Name && x.ParentId == request.ParentId && x.CreateUserId == userId, cancellationToken);
         if (exist) return Result.Failure("账户已存在");
 
         request.Adapt(entity);

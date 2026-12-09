@@ -14,10 +14,6 @@ public class UpdateCategoryCommandValidator : AbstractValidator<UpdateCategoryCo
         RuleFor(x => x.Name)
             .NotEmpty()
             .WithMessage("分类名称不能为空");
-
-        RuleFor(x => x.Icon)
-            .NotEmpty()
-            .WithMessage("分类图标不能为空");
     }
 }
 
@@ -33,7 +29,7 @@ public class UpdateCategoryCommandHandler(
         var entity = await categoryRepo.Select.Where(x => x.CategoryId == request.CategoryId && x.CreateUserId == userId).FirstAsync(cancellationToken)
             ?? throw new ApplicationException("分类不存在或已删除");
 
-        var exist = await categoryRepo.Select.AnyAsync(x => x.Name == request.Name && x.CategoryId != request.CategoryId && x.CreateUserId == userId, cancellationToken);
+        var exist = await categoryRepo.Select.AnyAsync(x => x.CategoryId != request.CategoryId && x.Name == request.Name && x.ParentId == request.ParentId && x.CreateUserId == userId, cancellationToken);
         if (exist) return Result.Failure("分类已存在");
 
         request.Adapt(entity);

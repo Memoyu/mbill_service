@@ -25,7 +25,7 @@ public class CreateTagCommandHandler(
     {
         var userId = currentUserProvider.GetCurrentUser().Id;
 
-        var exist = await tagRepo.Select.AnyAsync(x => x.Name == request.Name && x.CreateUserId == userId, cancellationToken);
+        var exist = await tagRepo.Select.AnyAsync(x => x.Name == request.Name && x.ParentId == request.ParentId && x.CreateUserId == userId, cancellationToken);
         if (exist) return Result.Failure("标签已存在");
         var maxSort = await tagRepo.Select
             .Where(t => t.CreateUserId == userId)

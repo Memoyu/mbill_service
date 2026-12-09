@@ -29,7 +29,7 @@ public class UpdateTagCommandHandler(
         var entity = await tagRepo.Select.Where(x => x.TagId == request.TagId && x.CreateUserId == userId).FirstAsync(cancellationToken)
             ?? throw new ApplicationException("标签不存在或已删除");
 
-        var exist = await tagRepo.Select.AnyAsync(x => x.Name == request.Name && x.TagId != request.TagId && x.CreateUserId == userId, cancellationToken);
+        var exist = await tagRepo.Select.AnyAsync(x => x.TagId != request.TagId && x.Name == request.Name && x.ParentId == request.ParentId && x.CreateUserId == userId, cancellationToken);
         if (exist) return Result.Failure("标签已存在");
 
         request.Adapt(entity);
