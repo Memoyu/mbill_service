@@ -31,17 +31,26 @@ public class CreateAccountCommandHandler(
             var allLedgerIds = ledgers.Select(l => l.LedgerId).ToList();
             // 获取账单所有加入的成员
             var allLedgerUsers = await ledgerUserRepo.Select.Where(l => allLedgerIds.Contains(l.LedgerId)).ToListAsync(cancellationToken) ?? [];
-            var joinUserIds = allLedgerUsers.Select(l => l.UserId).Distinct().ToList();
+            var joinUserIds = allLedgerUsers.Select(l => l.UserId)
+                .Concat(ledgers.Select(l => l.CreateUserId))
+                .Distinct().ToList();
             var users = await userRepo.Select.Where(u => joinUserIds.Contains(u.UserId)).ToListAsync(cancellationToken);
 
             // 响应数据组装
             foreach (var ledger in ledgers)
             {
                 var dto = mapper.Map<LedgerResult>(ledger);
+                dto.Owner = ledger.CreateUserId == userId;
                 var ledgerUsers = allLedgerUsers
-                    .Where(l => l.LedgerId == ledger.LedgerId && l.UserId != userId)
-                    .Select(l => users.FirstOrDefault(u => u.UserId == l.UserId ))
-                    .Where(u => u != null).ToList();
+                    .Where(l => l.LedgerId == ledger.LedgerId)
+                    .Select(l => users.FirstOrDefault(u => u.UserId == l.UserId))
+                    .Where(u => u != null)
+                    .OrderByDescending(u => u!.UserId == ledger.CreateUserId)
+                    .ToList();
+                // 账本创建者永远排在第一位
+                var creator = users.FirstOrDefault(u => u.UserId == ledger.CreateUserId);
+                if (creator != null && !ledgerUsers.Any(u => u!.UserId == creator.UserId))
+                    ledgerUsers.Insert(0, creator);
                 dto.Users = mapper.Map<List<UserBaseResult>>(ledgerUsers);
                 dto.Expend = await billRepo.Select.Where(b => b.LedgerId == ledger.LedgerId && b.Type == BillType.Expend).SumAsync(b => b.Amount, cancellationToken);
                 dto.Income = await billRepo.Select.Where(b => b.LedgerId == ledger.LedgerId && b.Type == BillType.Income).SumAsync(b => b.Amount, cancellationToken);

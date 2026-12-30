@@ -122,15 +122,15 @@ internal class BillService(
         {
             var cf = Builders<BillingCollection>.Filter.In(b => b.Category.CategoryId, request.CategoryIds);
             var cfp = Builders<BillingCollection>.Filter.In(b => b.Category.ParentId!.Value, request.CategoryIds);
-            f &= cf |= cfp;
+            f &= (cf | cfp);
         }
 
-        // 分类
+        // 账户
         if (request.AccountIds != null && request.AccountIds.Count > 0)
         {
             var af = Builders<BillingCollection>.Filter.In(b => b.Account.AccountId, request.AccountIds);
             var afp = Builders<BillingCollection>.Filter.In(b => b.Account.ParentId!.Value, request.AccountIds);
-            f &= af |= afp;
+            f &= (af | afp);
         }
 
         // 类型
@@ -138,52 +138,24 @@ internal class BillService(
             f &= Builders<BillingCollection>.Filter.Eq(b => b.Type, request.Type.Value);
 
         // 金额区间
-        // 有最大值，没有最小值
-        if (request.AmountMax.HasValue && !request.AmountMin.HasValue)
-            f &= Builders<BillingCollection>.Filter.Lte(b => b.Amount, request.AmountMax.Value);
-        // 没有最大值，有最小值
-        else if (!request.AmountMax.HasValue && request.AmountMin.HasValue)
+        if (request.AmountMin.HasValue)
             f &= Builders<BillingCollection>.Filter.Gte(b => b.Amount, request.AmountMin.Value);
-        // 有最大值，有最小值
-        else if (request.AmountMax.HasValue && request.AmountMin.HasValue)
-            f &= Builders<BillingCollection>.Filter.And(
-                Builders<BillingCollection>.Filter.Gte(b => b.Amount, request.AmountMin.Value),
-                Builders<BillingCollection>.Filter.Lte(b => b.Amount, request.AmountMax.Value)
-            );
+        if (request.AmountMax.HasValue)
+            f &= Builders<BillingCollection>.Filter.Lte(b => b.Amount, request.AmountMax.Value);
 
         // 关键词
         if (!string.IsNullOrWhiteSpace(request.Keyword))
             f &= Builders<BillingCollection>.Filter.And(Builders<BillingCollection>.Filter.Text(segmenterService.CutWithSplitForSearch(request.Keyword)));
 
         // 时间区间
-        // 有起始时间，没有截止时间
-        if (request.BeginDate.HasValue && !request.EndDate.HasValue)
-            Builders<BillingCollection>.Filter.Gte(b => b.Date, request.BeginDate.Value);
-        // 没有起始时间，有截止时间
-        else if (!request.BeginDate.HasValue && request.EndDate.HasValue)
-            Builders<BillingCollection>.Filter.Lte(b => b.Date, request.EndDate.Value.AddDays(1).AddSeconds(-1));
-        // 有起始时间，有截止时间
-        else if (request.BeginDate.HasValue && request.EndDate.HasValue)
-            Builders<BillingCollection>.Filter.And(
-                Builders<BillingCollection>.Filter.Gte(b => b.Date, request.BeginDate.Value),
-                Builders<BillingCollection>.Filter.Lte(b => b.Date, request.EndDate.Value.AddDays(1).AddSeconds(-1))
-            );
-
-        #endregion
-
-        #region 或条件
-
-        // 分类
-        if (request.CategoryIds?.Count > 0)
-            f |= Builders<BillingCollection>.Filter.In(b => b.Category.CategoryId, request.CategoryIds);
-
-        // 账户
-        if (request.AccountIds?.Count > 0)
-            f |= Builders<BillingCollection>.Filter.In(b => b.Account.AccountId, request.AccountIds);
+        if (request.BeginDate.HasValue)
+            f &= Builders<BillingCollection>.Filter.Gte(b => b.Date, request.BeginDate.Value);
+        if (request.EndDate.HasValue)
+            f &= Builders<BillingCollection>.Filter.Lte(b => b.Date, request.EndDate.Value.AddDays(1).AddSeconds(-1));
 
         // 标签
         if (request.TagIds?.Count > 0)
-            f |= Builders<BillingCollection>.Filter.ElemMatch(b => b.Tags, Builders<BillingCollTag>.Filter.In(f => f.TagId, request.TagIds));
+            f &= Builders<BillingCollection>.Filter.ElemMatch(b => b.Tags, Builders<BillingCollTag>.Filter.In(t => t.TagId, request.TagIds));
 
         #endregion
 

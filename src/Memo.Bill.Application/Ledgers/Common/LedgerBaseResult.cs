@@ -18,6 +18,11 @@ public record LedgerBaseResult
     public int Color { get; set; }
 
     /// <summary>
+    /// 是否是所有者
+    /// </summary>
+    public bool Owner { get; set; }
+
+    /// <summary>
     /// 默认账本
     /// </summary>
     public bool Default { get; set; }

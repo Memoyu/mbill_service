@@ -9,7 +9,13 @@ namespace Memo.Bill.Application.Bills.Queries;
 [Authorize(Permissions = ApiPermission.Bill.SummaryAmount)]
 public record SummaryBillAmountQuery(
     int Series // 分组汇总: 0：不分组，1：按月，2：按日，3：按月、日
-) : BillQueryRequest, IAuthorizeableRequest<Result>;
+) : BillQueryRequest, IAuthorizeableRequest<Result>
+{
+    /// <summary>
+    /// 账本用户
+    /// </summary>
+    public List<long>? UserIds { get; set; }
+}
 
 public class SummaryBillAmountQueryValidator : AbstractValidator<SummaryBillAmountQuery>
 {
@@ -44,8 +50,10 @@ internal class SummaryBillAmountQueryHandler(
         if (request.LedgerIds.Count < 1)
             return Result.Success(result);
 
+        // 指定账本用户则按用户过滤，否则默认只统计当前用户
+        var userIds = request.UserIds is { Count: > 0 } ? request.UserIds : [userId];
         var bills = await billService.GetBillQuerySelect(request)
-            .Where(s => s.CreateUserId == userId) // 统计时，只统计个人的
+            .Where(s => userIds.Contains(s.CreateUserId))
             .ToListAsync(b => new BillAmountSummaryDto(b.BillId, b.Type, b.Amount, b.Date), cancellationToken);
 
         var summary = GetSummary(bills, end.Subtract(begin).Days, request.Series, begin);

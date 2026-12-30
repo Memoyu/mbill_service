@@ -40,6 +40,7 @@ public class JoinLedgerUserCommandHandler(
         await publisher.Publish(new CreateLedgerEvent(ledger.LedgerId, userId, 0), cancellationToken);
 
         var dto = mapper.Map<LedgerResult>(ledger);
+        dto.Owner = ledger.CreateUserId == userId;
         dto.Expend = await billRepo.Select.Where(b => b.LedgerId == ledger.LedgerId && b.Type == BillType.Expend).SumAsync(b => b.Amount, cancellationToken);
         dto.Income = await billRepo.Select.Where(b => b.LedgerId == ledger.LedgerId && b.Type == BillType.Income).SumAsync(b => b.Amount, cancellationToken);
         dto.Users = mapper.Map<List<UserBaseResult>>(ledgerUsers.Where(l => l.UserId != userId).Select(l => l.User));

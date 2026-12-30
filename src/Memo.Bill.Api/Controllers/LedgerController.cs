@@ -1,4 +1,4 @@
-﻿using Memo.Bill.Application.Ledgers.Commands;
+﻿﻿using Memo.Bill.Application.Ledgers.Commands;
 using Memo.Bill.Application.Ledgers.Queries;
 
 namespace Memo.Bill.Api.Controllers;
@@ -55,6 +55,16 @@ public class LedgerController(ISender mediator) : ApiControllerBase
     /// <returns></returns>
     [HttpPut("join")]
     public async Task<Result> JoinAsync(JoinLedgerUserCommand request)
+    {
+        return await mediator.Send(request);
+    }
+
+    /// <summary>
+    /// 移除账本用户
+    /// </summary>
+    /// <returns></returns>
+    [HttpDelete("user/remove")]
+    public async Task<Result> RemoveUserAsync([FromQuery] RemoveLedgerUserCommand request)
     {
         return await mediator.Send(request);
     }

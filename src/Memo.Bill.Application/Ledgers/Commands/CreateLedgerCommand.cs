@@ -36,6 +36,8 @@ public class CreateAccountCommandHandler(
         ledger = await ledgerRepo.InsertAsync(ledger, cancellationToken);
         if (ledger.Id <= 0) throw new ApplicationException("保存账本失败");
 
-        return Result.Success(mapper.Map<LedgerResult>(ledger));
+        var dto = mapper.Map<LedgerResult>(ledger);
+        dto.Owner = ledger.CreateUserId == userId;
+        return Result.Success(dto);
     }
 }
